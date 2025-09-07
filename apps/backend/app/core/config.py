@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     SYNC_DATABASE_URL: Optional[str] = None
     ASYNC_DATABASE_URL: Optional[str] = None
     SESSION_SECRET_KEY: Optional[str] = None
+    GROQ_API_KEY: Optional[str] = None
+    COHERE_API_KEY: Optional[str] = None
     LLM_PROVIDER: Optional[str] = "ollama"
     LLM_API_KEY: Optional[str] = None
     LLM_BASE_URL: Optional[str] = None
