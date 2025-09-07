@@ -96,12 +96,14 @@
 
 # === NEW, SIMPLIFIED CONTENT for manager.py ===
 
+# === NEW CONTENT for apps/backend/app/agent/manager.py ===
+
 from typing import Dict, Any
 
 from ..core import settings
 from .strategies.wrapper import JSONWrapper, MDWrapper
 from .providers.base import Provider, EmbeddingProvider
-from .providers.ollama import GroqProvider, CohereEmbeddingProvider # We renamed this file but it's okay
+from .providers.ollama import GroqProvider, CohereEmbeddingProvider
 
 class AgentManager:
     def __init__(self,
@@ -121,12 +123,12 @@ class AgentManager:
         opts = { "temperature": 0 }
         opts.update(kwargs)
 
-        # This logic now only supports groq
         if self.model_provider == 'groq':
-            return GroqProvider(model_name=self.model, opts=opts)
+            # --- THIS LINE IS CHANGED ---
+            return GroqProvider(model_name=self.model, api_key=settings.GROQ_API_KEY, opts=opts)
         else:
-            # Fallback to Groq if another provider is mistakenly set in .env
-            return GroqProvider(model_name=self.model, opts=opts)
+            # --- THIS LINE IS CHANGED ---
+            return GroqProvider(model_name=self.model, api_key=settings.GROQ_API_KEY, opts=opts)
 
     async def run(self, prompt: str, **kwargs: Any) -> Dict[str, Any]:
         provider = await self._get_provider(**kwargs)
@@ -140,14 +142,13 @@ class EmbeddingManager:
         self._model_provider = model_provider
 
     async def _get_embedding_provider(self, **kwargs: Any) -> EmbeddingProvider:
-        # This logic now only supports cohere
         if self._model_provider == 'cohere':
-            return CohereEmbeddingProvider(embedding_model=self._model)
+            # --- THIS LINE IS CHANGED ---
+            return CohereEmbeddingProvider(embedding_model=self._model, api_key=settings.COHERE_API_KEY)
         else:
-            # Fallback to Cohere if another provider is mistakenly set in .env
-            return CohereEmbeddingProvider(embedding_model=self._model)
+            # --- THIS LINE IS CHANGED ---
+            return CohereEmbeddingProvider(embedding_model=self._model, api_key=settings.COHERE_API_KEY)
 
     async def embed(self, text: str, **kwargs: Any) -> list[float]:
         provider = await self._get_embedding_provider(**kwargs)
         return await provider.embed(text)
-

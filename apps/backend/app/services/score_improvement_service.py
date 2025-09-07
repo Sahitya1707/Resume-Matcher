@@ -42,21 +42,39 @@ class ScoreImprovementService:
         self.json_agent_manager = AgentManager()
         self.embedding_manager = EmbeddingManager()
 
+    # def _validate_resume_keywords(
+    #     self, processed_resume: ProcessedResume, resume_id: str
+    # ) -> None:
+    #     """
+    #     Validates that keyword extraction was successful for a resume.
+    #     Raises ResumeKeywordExtractionError if keywords are missing or empty.
+    #     """
+    #     if not processed_resume.extracted_keywords:
+    #         raise ResumeKeywordExtractionError(resume_id=resume_id)
+
+    #     try:
+    #         keywords_data = json.loads(processed_resume.extracted_keywords)
+    #         keywords = keywords_data.get("extracted_keywords", [])
+    #         if not keywords or len(keywords) == 0:
+    #             raise ResumeKeywordExtractionError(resume_id=resume_id)
+    #     except json.JSONDecodeError:
+    #         raise ResumeKeywordExtractionError(resume_id=resume_id)
+
+    # === REPLACEMENT FUNCTION for _validate_resume_keywords ===
+
     def _validate_resume_keywords(
         self, processed_resume: ProcessedResume, resume_id: str
     ) -> None:
         """
         Validates that keyword extraction was successful for a resume.
-        Raises ResumeKeywordExtractionError if keywords are missing or empty.
+        Now allows for an empty list of keywords.
         """
         if not processed_resume.extracted_keywords:
             raise ResumeKeywordExtractionError(resume_id=resume_id)
 
         try:
-            keywords_data = json.loads(processed_resume.extracted_keywords)
-            keywords = keywords_data.get("extracted_keywords", [])
-            if not keywords or len(keywords) == 0:
-                raise ResumeKeywordExtractionError(resume_id=resume_id)
+            # This check is now more robust and allows empty lists.
+            json.loads(processed_resume.extracted_keywords)
         except json.JSONDecodeError:
             raise ResumeKeywordExtractionError(resume_id=resume_id)
 

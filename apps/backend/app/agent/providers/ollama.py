@@ -92,13 +92,11 @@
 #             raise ProviderError(f"Ollama - Error generating embedding: {e}") from e
 
 
-# === NEW CONTENT FOR apps/backend/app/agent/providers/ollama.py ===
+# === NEW CONTENT for apps/backend/app/agent/providers/ollama.py ===
 
 import logging
-import os
 from typing import Any, Dict, List
 
-# --- Import the new clients ---
 from groq import Groq
 import cohere
 
@@ -110,26 +108,24 @@ from ...core import settings
 
 logger = logging.getLogger(__name__)
 
-# --- New GroqProvider for Text Generation ---
 class GroqProvider(Provider):
     def __init__(self,
                  model_name: str = settings.LL_MODEL,
+                 api_key: str = None, # <-- ADDED
                  opts: Dict[str, Any] = None):
         if opts is None:
             opts = {}
         self.opts = opts
         self.model = model_name
 
-        # Initialize the Groq client using an environment variable for the API key
+        if not api_key:
+            raise ProviderError("Groq API key is missing")
         try:
-            self._client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+            self._client = Groq(api_key=api_key) # <-- CHANGED
         except Exception as e:
-            raise ProviderError("Failed to initialize Groq client. Is GROQ_API_KEY set?") from e
+            raise ProviderError("Failed to initialize Groq client.") from e
 
     def _generate_sync(self, prompt: str, options: Dict[str, Any]) -> str:
-        """
-        Generate a response from the Groq API.
-        """
         try:
             chat_completion = self._client.chat.completions.create(
                 messages=[{"role": "user", "content": prompt}],
@@ -145,39 +141,32 @@ class GroqProvider(Provider):
         myopts = {**self.opts, **generation_args}
         return await run_in_threadpool(self._generate_sync, prompt, myopts)
 
-# --- New CohereEmbeddingProvider for Embeddings ---
 class CohereEmbeddingProvider(EmbeddingProvider):
     def __init__(
         self,
         embedding_model: str = settings.EMBEDDING_MODEL,
+        api_key: str = None, # <-- ADDED
     ):
         self._model = embedding_model
 
-        # Initialize the Cohere client using an environment variable for the API key
+        if not api_key:
+            raise ProviderError("Cohere API key is missing")
         try:
-            self._client = cohere.Client(os.environ.get("COHERE_API_KEY"))
+            self._client = cohere.Client(api_key) # <-- CHANGED
         except Exception as e:
-            raise ProviderError("Failed to initialize Cohere client. Is COHERE_API_KEY set?") from e
+            raise ProviderError("Failed to initialize Cohere client.") from e
 
     def _embed_sync(self, text: str) -> List[float]:
-        """
-        Generate an embedding for the given text using Cohere.
-        """
         try:
-            # Cohere's API expects a list of texts, so we wrap our single text in a list
             response = self._client.embed(
                 texts=[text],
                 model=self._model,
                 input_type="search_document"
             )
-            # We get a list of embeddings back, so we take the first one
             return response.embeddings[0]
         except Exception as e:
             logger.error(f"Cohere embedding error: {e}")
             raise ProviderError(f"Cohere - Error generating embedding: {e}") from e
 
     async def embed(self, text: str) -> List[float]:
-        """
-        Asynchronously generate an embedding for the given text.
-        """
         return await run_in_threadpool(self._embed_sync, text)

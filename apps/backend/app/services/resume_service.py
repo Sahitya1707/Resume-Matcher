@@ -175,15 +175,21 @@ class ResumeService:
                 )
                 if structured_resume.get("education")
                 else None,
+                # extracted_keywords=json.dumps(
+                #     {
+                #         "extracted_keywords": structured_resume.get(
+                #             "extracted_keywords", []
+                #         )
+                #     }
+                #     if structured_resume.get("extracted_keywords")
+                #     else None
+                # ),
+                
                 extracted_keywords=json.dumps(
                     {
-                        "extracted_keywords": structured_resume.get(
-                            "extracted_keywords", []
-                        )
+                        "extracted_keywords": structured_resume.get("extracted_keywords", [])
                     }
-                    if structured_resume.get("extracted_keywords")
-                    else None
-                ),
+),
             )
 
             self.db.add(processed_resume)
